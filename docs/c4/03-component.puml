@@ -1,18 +1,19 @@
 @startuml 03-component
 !include <C4/C4_Component>
 
-title Telegram bot backend — component diagram
+title Telegram bot backend - component diagram
 
-Person(user, "Telegram user", "Sends bot commands or text messages")
-System_Ext(telegram, "Telegram Bot API", "Delivers webhook updates and sends bot replies")
+Person(user, "Telegram user", "Uses the bot from a Telegram chat")
+System_Ext(telegram, "Telegram", "Messaging platform and Bot API")
+System_Ext(httpClient, "HTTP client", "Calls the bot's HTTP endpoints directly")
 System_Ext(jokeApi, "JokeAPI", "Safe jokes by category")
 System_Ext(frankfurterApi, "Frankfurter API", "Currency reference rates")
 System_Ext(weatherApi, "WeatherAPI.com", "Current weather by city")
 System_Ext(dogApi, "Dog CEO API", "Random dog image URLs")
 
-Container_Boundary(bot, "Telegram bot backend") {
+Container_Boundary(backend, "Telegram bot backend") {
     Component(server, "Server startup", "Node.js", "Starts Hono and registers the webhook")
-    Component(honoApp, "Hono app", "Hono", "Hosts the HTTP server and root health endpoint")
+    Component(honoApp, "Hono app", "Hono", "Defines the root endpoint and mounts the command router")
     Component(messageRouter, "Telegram message router", "Presentation", "HTTP command routes and webhook authentication")
     Component(updateHandler, "Telegram update handler", "Application", "Dispatches commands and replies to unknown text")
     Component(botCommands, "Bot commands", "Application", "Maps commands to their use cases")
@@ -20,6 +21,7 @@ Container_Boundary(bot, "Telegram bot backend") {
     Component(weatherUseCase, "Weather lookup", "Application", "Formats current weather for a city")
     Component(jokeUseCase, "Joke lookup", "Application", "Validates category and formats joke")
     Component(dogUseCase, "Dog image lookup", "Application", "Returns an image URL and caption")
+    Component(helpUseCase, "Command help", "Application", "Lists supported commands and their arguments")
     Component(telegramAdapter, "Telegram API client", "Adapter", "Registers webhook and sends messages or photos")
     Component(currencyAdapter, "Frankfurter API client", "Adapter", "Fetches exchange rates")
     Component(weatherAdapter, "WeatherAPI.com client", "Adapter", "Requests current weather by city")
@@ -27,12 +29,14 @@ Container_Boundary(bot, "Telegram bot backend") {
     Component(dogAdapter, "Dog API client", "Adapter", "Fetches random dog image URLs")
 }
 
-Rel(user, telegram, "Sends commands and text")
-Rel(telegram, messageRouter, "POST /telegram/webhook")
+Rel(user, telegram, "Sends commands and receives replies")
+Rel(telegram, messageRouter, "Delivers updates to POST /telegram/webhook", "HTTPS/JSON")
+Rel(httpClient, honoApp, "Calls root and command endpoints", "HTTP/JSON")
 Rel(server, telegramAdapter, "Registers webhook")
-Rel(server, honoApp, "Starts HTTP server")
+Rel(server, honoApp, "Serves the Hono app")
+Rel(server, messageRouter, "Reads the webhook secret")
 Rel(honoApp, messageRouter, "Mounts routes")
-Rel(telegramAdapter, telegram, "setWebhook, sendMessage, sendPhoto")
+Rel(telegramAdapter, telegram, "setWebhook, sendMessage, sendPhoto", "HTTPS/JSON")
 Rel(messageRouter, botCommands, "Handles HTTP command routes")
 Rel(messageRouter, updateHandler, "Forwards authenticated webhook update")
 Rel(updateHandler, botCommands, "Dispatches recognized command")
@@ -41,14 +45,15 @@ Rel(botCommands, currencyUseCase, "/convert")
 Rel(botCommands, weatherUseCase, "/weather")
 Rel(botCommands, jokeUseCase, "/joke")
 Rel(botCommands, dogUseCase, "/dog")
+Rel(botCommands, helpUseCase, "/help")
 Rel(currencyUseCase, currencyAdapter, "Requests rate")
 Rel(weatherUseCase, weatherAdapter, "Requests current weather")
 Rel(jokeUseCase, jokeAdapter, "Requests joke")
 Rel(dogUseCase, dogAdapter, "Requests image")
-Rel(currencyAdapter, frankfurterApi, "HTTPS")
-Rel(weatherAdapter, weatherApi, "HTTPS")
-Rel(jokeAdapter, jokeApi, "HTTPS")
-Rel(dogAdapter, dogApi, "HTTPS")
+Rel(currencyAdapter, frankfurterApi, "Gets exchange rates", "HTTPS/JSON")
+Rel(weatherAdapter, weatherApi, "Gets current weather", "HTTPS/JSON")
+Rel(jokeAdapter, jokeApi, "Gets jokes", "HTTPS/JSON")
+Rel(dogAdapter, dogApi, "Gets dog image URLs", "HTTPS/JSON")
 
 SHOW_LEGEND()
 @enduml

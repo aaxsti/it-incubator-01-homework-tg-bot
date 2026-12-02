@@ -30,8 +30,10 @@ The HTTP routes expose command responses as JSON, while Telegram messages arrive
 
 JokeAPI was selected because its public v2 API provides categorized jokes, supports single-part and setup/delivery formats, and offers safe mode without requiring an API key.
 
-## Architecture diagram
+## C4 architecture diagrams
 
-![C4 component diagram](docs/c4-components.svg)
-
-PlantUML source: [docs/c4/03-component.puml](docs/c4/03-component.puml).
+| Level | Diagram | PlantUML source |
+| --- | --- | --- |
+| Context | [Telegram bot and external systems](docs/c4/01-context.svg) | [01-context.puml](docs/c4/01-context.puml) |
+| Container | [Node.js/Hono backend](docs/c4/02-container.svg) | [02-container.puml](docs/c4/02-container.puml) |
+| Component | [Backend modules and their dependencies](docs/c4/03-component.svg) | [03-component.puml](docs/c4/03-component.puml) |
