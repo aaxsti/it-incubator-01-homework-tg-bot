@@ -7,7 +7,7 @@ Person(user, "Telegram user", "Sends bot commands or text messages")
 System_Ext(telegram, "Telegram Bot API", "Delivers webhook updates and sends bot replies")
 System_Ext(jokeApi, "JokeAPI", "Safe jokes by category")
 System_Ext(frankfurterApi, "Frankfurter API", "Currency reference rates")
-System_Ext(openMeteoApi, "Open-Meteo APIs", "City geocoding and current weather")
+System_Ext(weatherApi, "WeatherAPI.com", "Current weather by city")
 System_Ext(dogApi, "Dog CEO API", "Random dog image URLs")
 
 Container_Boundary(bot, "Telegram bot backend") {
@@ -22,7 +22,7 @@ Container_Boundary(bot, "Telegram bot backend") {
     Component(dogUseCase, "Dog image lookup", "Application", "Returns an image URL and caption")
     Component(telegramAdapter, "Telegram API client", "Adapter", "Registers webhook and sends messages or photos")
     Component(currencyAdapter, "Frankfurter API client", "Adapter", "Fetches exchange rates")
-    Component(weatherAdapter, "Open-Meteo API client", "Adapter", "Looks up city coordinates and weather")
+    Component(weatherAdapter, "WeatherAPI.com client", "Adapter", "Requests current weather by city")
     Component(jokeAdapter, "Joke API client", "Adapter", "Fetches safe-mode jokes")
     Component(dogAdapter, "Dog API client", "Adapter", "Fetches random dog image URLs")
 }
@@ -46,7 +46,7 @@ Rel(weatherUseCase, weatherAdapter, "Requests current weather")
 Rel(jokeUseCase, jokeAdapter, "Requests joke")
 Rel(dogUseCase, dogAdapter, "Requests image")
 Rel(currencyAdapter, frankfurterApi, "HTTPS")
-Rel(weatherAdapter, openMeteoApi, "HTTPS")
+Rel(weatherAdapter, weatherApi, "HTTPS")
 Rel(jokeAdapter, jokeApi, "HTTPS")
 Rel(dogAdapter, dogApi, "HTTPS")
 

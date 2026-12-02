@@ -1,22 +1,18 @@
 import { weatherApiClient } from '../adapters/weather-api-client.mjs';
 
 export const showWeatherUseCase = {
-  weatherDescriptions: {
-    0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Depositing rime fog',
-    51: 'Light drizzle', 53: 'Moderate drizzle', 55: 'Dense drizzle', 56: 'Light freezing drizzle', 57: 'Dense freezing drizzle',
-    61: 'Slight rain', 63: 'Moderate rain', 65: 'Heavy rain', 66: 'Light freezing rain', 67: 'Heavy freezing rain',
-    71: 'Slight snow', 73: 'Moderate snow', 75: 'Heavy snow', 77: 'Snow grains', 80: 'Slight rain showers',
-    81: 'Moderate rain showers', 82: 'Violent rain showers', 85: 'Slight snow showers', 86: 'Heavy snow showers',
-    95: 'Thunderstorm', 96: 'Thunderstorm with slight hail', 99: 'Thunderstorm with heavy hail',
+  weatherEmojiByCondition: {
+    '☀️': [1000],
+    '☁️': [1003, 1006, 1009],
+    '🌫️': [1030, 1135, 1147],
+    '🌧️': [1063, 1072, 1150, 1153, 1168, 1171, 1180, 1183, 1186, 1189, 1192, 1195, 1198, 1201, 1240, 1243, 1246],
+    '❄️': [1066, 1069, 1114, 1117, 1204, 1207, 1210, 1213, 1216, 1219, 1222, 1225, 1237, 1249, 1252, 1255, 1258, 1261, 1264],
+    '⛈️': [1087, 1273, 1276, 1279, 1282],
   },
   getWeatherEmoji(code) {
-    if (code === 0 || code === 1) return '☀️';
-    if (code === 2 || code === 3) return '☁️';
-    if (code === 45 || code === 48) return '🌫️';
-    if (code >= 51 && code <= 67) return '🌧️';
-    if (code >= 71 && code <= 86) return '❄️';
-    if (code >= 95) return '⛈️';
-    return '🌤️';
+    const condition = Object.entries(showWeatherUseCase.weatherEmojiByCondition)
+      .find(([, codes]) => codes.includes(code));
+    return condition?.[0] ?? '🌤️';
   },
   async execute(cityInput) {
     const city = String(cityInput ?? '').trim();
@@ -24,11 +20,12 @@ export const showWeatherUseCase = {
     try {
       const result = await weatherApiClient.fetchWeather(city);
       if (!result) return { message: `📍 I could not find a city named "${city}".`, isUserError: true };
-      const { location, current, units } = result;
-      const description = showWeatherUseCase.weatherDescriptions[current.weather_code] ?? 'Unknown conditions';
+      const { location, current } = result;
+      const description = current.condition?.text ?? 'Unknown conditions';
+      const emoji = showWeatherUseCase.getWeatherEmoji(current.condition?.code);
       const place = [location.name, location.country].filter(Boolean).join(', ');
       return {
-        message: `${showWeatherUseCase.getWeatherEmoji(current.weather_code)} Current weather in ${place}\n${description}\n🌡️ Temperature: ${current.temperature_2m}${units.temperature_2m} (feels like ${current.apparent_temperature}${units.apparent_temperature})\n💧 Humidity: ${current.relative_humidity_2m}${units.relative_humidity_2m}\n💨 Wind: ${current.wind_speed_10m} ${units.wind_speed_10m}`,
+        message: `${emoji} Current weather in ${place}\n${description}\n🌡️ Temperature: ${current.temp_c}°C (feels like ${current.feelslike_c}°C)\n💧 Humidity: ${current.humidity}%\n💨 Wind: ${current.wind_kph} km/h`,
         isUserError: false,
       };
     } catch {

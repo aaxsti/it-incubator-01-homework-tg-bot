@@ -13,7 +13,7 @@ The backend is organized into presentation, application, and adapter modules. Ea
 
 - `GET /start` returns the greeting.
 - `GET /convert?amount=10&from=USD&to=EUR` converts currencies using Frankfurter reference rates.
-- `GET /weather?city=Istanbul` returns current weather from Open-Meteo.
+- `GET /weather?city=Istanbul` returns current weather from WeatherAPI.com. Set `WEATHER_API_KEY` in the ignored `token.mjs` file with `export const WEATHER_API_KEY = 'your-key';`.
 - `GET /joke` fetches a safe-mode joke from JokeAPI through the application layer and returns it as JSON.
 - `GET /joke?category=Programming` requests a joke by category. Supported categories are `Any`, `Programming`, `Misc`, `Dark`, `Pun`, `Spooky`, and `Christmas`.
 - `GET /dog` returns a random dog image URL from Dog CEO.

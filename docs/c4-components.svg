@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1680" height="900" viewBox="0 0 1680 900" role="img" aria-labelledby="title description">
   <title id="title">Telegram bot backend C4 component diagram</title>
-  <desc id="description">Telegram users interact through the Telegram Bot API with a Hono presentation layer, application command and use case objects, and API adapter objects for Telegram, Frankfurter, Open-Meteo, JokeAPI, and Dog CEO.</desc>
+  <desc id="description">Telegram users interact through the Telegram Bot API with a Hono presentation layer, application command and use case objects, and API adapter objects for Telegram, Frankfurter, WeatherAPI.com, JokeAPI, and Dog CEO.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526273"/></marker>
     <style>
@@ -51,7 +51,7 @@
   <rect class="box" x="980" y="330" width="290" height="76" fill="#fff1d6" stroke="#d8a23b"/>
   <text class="name" x="998" y="360">Frankfurter API client</text><text class="desc" x="998" y="383">Fetches exchange rates</text>
   <rect class="box" x="980" y="442" width="290" height="76" fill="#fff1d6" stroke="#d8a23b"/>
-  <text class="name" x="998" y="472">Open-Meteo API client</text><text class="desc" x="998" y="495">Geocoding and current weather</text>
+  <text class="name" x="998" y="472">WeatherAPI.com client</text><text class="desc" x="998" y="495">Current weather by city</text>
   <rect class="box" x="980" y="554" width="290" height="76" fill="#fff1d6" stroke="#d8a23b"/>
   <text class="name" x="998" y="584">Joke API client</text><text class="desc" x="998" y="607">Fetches safe-mode jokes</text>
   <rect class="box" x="980" y="666" width="290" height="76" fill="#fff1d6" stroke="#d8a23b"/>
@@ -61,7 +61,7 @@
   <rect class="box" x="1360" y="140" width="290" height="86" fill="#e9eef5" stroke="#8798aa"/>
   <text class="name" x="1378" y="172">Frankfurter API</text><text class="desc" x="1378" y="195">Currency reference rates</text>
   <rect class="box" x="1360" y="270" width="290" height="86" fill="#e9eef5" stroke="#8798aa"/>
-  <text class="name" x="1378" y="302">Open-Meteo APIs</text><text class="desc" x="1378" y="325">Geocoding and current weather</text>
+  <text class="name" x="1378" y="302">WeatherAPI.com</text><text class="desc" x="1378" y="325">Current weather by city</text>
   <rect class="box" x="1360" y="400" width="290" height="86" fill="#e9eef5" stroke="#8798aa"/>
   <text class="name" x="1378" y="432">JokeAPI</text><text class="desc" x="1378" y="455">v2.jokeapi.dev · safe-mode</text>
   <rect class="box" x="1360" y="530" width="290" height="86" fill="#e9eef5" stroke="#8798aa"/>
