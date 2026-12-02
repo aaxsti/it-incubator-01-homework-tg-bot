@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1680" height="900" viewBox="0 0 1680 900" role="img" aria-labelledby="title description">
   <title id="title">Telegram bot backend C4 component diagram</title>
-  <desc id="description">Telegram users interact through the Telegram Bot API with a Hono presentation layer, application command and use case objects, and API adapter objects for Telegram, Frankfurter, WeatherAPI.com, JokeAPI, and Dog CEO.</desc>
+  <desc id="description">The Telegram Bot API sends HTTPS webhook updates through a Tailscale tunnel to the Hono app at http://localhost:3002. The backend contains presentation, application, and API adapter layers.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526273"/></marker>
     <style>
@@ -16,6 +16,8 @@
   <text class="name" x="48" y="173">Telegram user</text><text class="desc" x="48" y="196">Commands and regular text</text>
   <rect class="box" x="28" y="315" width="205" height="116" fill="#e9eef5" stroke="#8798aa"/>
   <text class="name" x="47" y="348">Telegram Bot API</text><text class="desc" x="47" y="373">Delivers webhook updates</text><text class="desc" x="47" y="393">Sends bot replies</text>
+  <rect class="box" x="28" y="507" width="205" height="88" fill="#e9eef5" stroke="#8798aa"/>
+  <text class="name" x="47" y="539">Tailscale tunnel</text><text class="desc" x="47" y="563">Public HTTPS webhook URL</text>
 
   <!-- Backend boundary and layers -->
   <rect class="boundary" x="270" y="92" width="1040" height="770" rx="14"/>
@@ -23,7 +25,7 @@
   <rect class="layer" x="294" y="144" width="228" height="682" rx="11"/>
   <text class="name" x="312" y="170">Presentation</text>
   <rect class="box" x="312" y="196" width="192" height="120" fill="#e8f4e9" stroke="#72a878"/>
-  <text class="name" x="328" y="226">Hono app</text><text class="desc" x="328" y="249">Root health endpoint</text>
+  <text class="name" x="328" y="226">Hono app</text><text class="desc" x="328" y="249">Root health endpoint</text><text class="desc" x="328" y="271">http://localhost:3002</text>
   <rect class="box" x="312" y="346" width="192" height="168" fill="#e8f4e9" stroke="#72a878"/>
   <text class="name" x="328" y="376">Telegram message router</text><text class="desc" x="328" y="400">GET command endpoints</text><text class="desc" x="328" y="420">Webhook secret check</text><text class="desc" x="328" y="440">Forwards Telegram update</text>
   <rect class="box" x="312" y="548" width="192" height="105" fill="#e8f4e9" stroke="#72a878"/>
@@ -69,7 +71,8 @@
 
   <!-- Relationships -->
   <path class="edge" d="M123 222 V315"/><text class="label" x="132" y="272">uses bot</text>
-  <path class="edge" d="M233 365 H270 V430 H312"/><text class="label" x="239" y="354">webhook update</text>
+  <path class="edge" d="M123 431 V507"/><text class="label" x="132" y="466">HTTPS</text><text class="label" x="132" y="482">POST /telegram/webhook</text>
+  <path class="edge" d="M233 550 H254 V240 H312"/><text class="label" x="161" y="236">HTTP forwarding</text>
   <path class="edge" d="M408 316 H300 V430 H312"/><text class="label" x="304" y="332">mounts routes</text>
   <path class="edge" d="M504 380 H530 V248 H560"/><text class="label" x="510" y="370">HTTP command</text>
   <path class="edge" d="M504 430 H530 V375 H560"/><text class="label" x="507" y="449">authenticated update</text>

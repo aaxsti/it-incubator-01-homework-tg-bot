@@ -5,6 +5,7 @@ title Telegram bot backend - component diagram
 
 Person(user, "Telegram user", "Uses the bot from a Telegram chat")
 System_Ext(telegram, "Telegram", "Messaging platform and Bot API")
+System_Ext(tailscale, "Tailscale tunnel", "Provides the public HTTPS webhook URL")
 System_Ext(httpClient, "HTTP client", "Calls the bot's HTTP endpoints directly")
 System_Ext(jokeApi, "JokeAPI", "Safe jokes by category")
 System_Ext(frankfurterApi, "Frankfurter API", "Currency reference rates")
@@ -12,7 +13,7 @@ System_Ext(weatherApi, "WeatherAPI.com", "Current weather by city")
 System_Ext(dogApi, "Dog CEO API", "Random dog image URLs")
 
 Container_Boundary(backend, "Telegram bot backend") {
-    Component(server, "Server startup", "Node.js", "Starts Hono and registers the webhook")
+    Component(server, "Server startup", "Node.js", "Starts Hono on port 3002 and registers the public webhook URL")
     Component(honoApp, "Hono app", "Hono", "Defines the root endpoint and mounts the command router")
     Component(messageRouter, "Telegram message router", "Presentation", "HTTP command routes and webhook authentication")
     Component(updateHandler, "Telegram update handler", "Application", "Dispatches commands and replies to unknown text")
@@ -30,12 +31,13 @@ Container_Boundary(backend, "Telegram bot backend") {
 }
 
 Rel(user, telegram, "Sends commands and receives replies")
-Rel(telegram, messageRouter, "Delivers updates to POST /telegram/webhook", "HTTPS/JSON")
+Rel(telegram, tailscale, "Sends updates to POST /telegram/webhook", "HTTPS/JSON")
+Rel(tailscale, honoApp, "Forwards POST /telegram/webhook to localhost:3002", "HTTP/JSON")
 Rel(httpClient, honoApp, "Calls root and command endpoints", "HTTP/JSON")
 Rel(server, telegramAdapter, "Registers webhook")
 Rel(server, honoApp, "Serves the Hono app")
 Rel(server, messageRouter, "Reads the webhook secret")
-Rel(honoApp, messageRouter, "Mounts routes")
+Rel(honoApp, messageRouter, "Mounts command and webhook routes")
 Rel(telegramAdapter, telegram, "setWebhook, sendMessage, sendPhoto", "HTTPS/JSON")
 Rel(messageRouter, botCommands, "Handles HTTP command routes")
 Rel(messageRouter, updateHandler, "Forwards authenticated webhook update")
