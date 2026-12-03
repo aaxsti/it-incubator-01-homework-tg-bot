@@ -1,31 +1,43 @@
 import { randomBytes } from 'node:crypto';
 import { Hono } from 'hono';
 import { botCommands } from '../application/bot-commands.mjs';
-import { telegramUpdateHandler } from '../application/handle-telegram-update.mjs';
+import { telegramUpdateHandler } from './handle-telegram-update.mjs';
 
 export const telegramMessageRouter = {
   hono: new Hono(),
   webhookSecret: randomBytes(32).toString('hex'),
 };
 
-telegramMessageRouter.hono.get('/start', (context) => context.json({ message: botCommands.start() }));
+telegramMessageRouter.hono.get('/start', (context) => {
+  const rawResult = botCommands.start();
+  const formatted = startPresenter.format(rawResult);
+  return context.json({ message: formatted.message });
+});
 telegramMessageRouter.hono.get('/convert', async (context) => {
   const result = await botCommands.convert(
     context.req.query('amount'), context.req.query('from'), context.req.query('to'),
   );
-  return context.json({ message: result.message });
+  const formatted = currencyPresenter.format(result);
+  return context.json({ message: formatted.message });
 });
 telegramMessageRouter.hono.get('/weather', async (context) => {
   const result = await botCommands.weather(context.req.query('city'));
-  return context.json({ message: result.message });
+  const formatted = weatherPresenter.format(result);
+  return context.json({ message: formatted.message });
 });
 telegramMessageRouter.hono.get('/joke', async (context) => {
   const result = await botCommands.joke(context.req.query('category') ?? 'Any');
-  return context.json({ message: result.message });
+  const formatted = jokePresenter.format(result);
+  return context.json({ message: formatted.message });
 });
 telegramMessageRouter.hono.get('/dog', async (context) => {
-  const result = await botCommands.dog();
-  return context.json(result.photoUrl ? { imageUrl: result.photoUrl, caption: result.caption } : { message: result.message });
+  const rawResult = await botCommands.dog();
+  const formatted = dogPresenter.format(rawResult);
+  return context.json(
+    formatted.photoUrl
+      ? { imageUrl: formatted.photoUrl, caption: formatted.caption }
+      : { message: formatted.message },
+  );
 });
 telegramMessageRouter.hono.post('/telegram/webhook', async (context) => {
   if (context.req.header('x-telegram-bot-api-secret-token') !== telegramMessageRouter.webhookSecret) {

@@ -6,7 +6,13 @@ import { showCommandsUseCase } from './show-commands-use-case.mjs';
 
 export const botCommands = {
   start() {
-    return '👋 Hello! I can help you convert currencies 💱, check the weather 🌤️, or tell a joke 😂. Type /help to see the available commands.';
+    return {
+      ok: true,
+      data: {
+        features: ['convert', 'weather', 'joke'],
+        helpCommand: '/help',
+      },
+    };
   },
   convert(...args) { return convertCurrencyUseCase.execute(...args); },
   weather(city) { return showWeatherUseCase.execute(city); },

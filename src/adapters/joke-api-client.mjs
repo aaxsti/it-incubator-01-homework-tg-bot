@@ -5,11 +5,16 @@ export const jokeApiClient = {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`JokeAPI request failed with status ${response.status}`);
 
-    const joke = await response.json();
-    if (joke.error) throw new Error(`JokeAPI returned an error: ${joke.message ?? 'Unknown error'}`);
-    if (joke.type !== 'single' && joke.type !== 'twopart') {
-      throw new Error('JokeAPI returned an unsupported joke format');
+    const raw = await response.json();
+    if (raw.error) throw new Error(`JokeAPI returned an error: ${raw.message ?? 'Unknown error'}`);
+
+    if (raw.type === 'single' && typeof raw.joke === 'string') {
+      return { category: raw.category ?? category, lines: [raw.joke] };
     }
-    return joke;
+    if (raw.type === 'twopart' && typeof raw.setup === 'string' && typeof raw.delivery === 'string') {
+      return { category: raw.category ?? category, lines: [raw.setup, raw.delivery] };
+    }
+
+    throw new Error('JokeAPI returned an unsupported joke format');
   },
 };

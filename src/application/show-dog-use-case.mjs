@@ -4,9 +4,17 @@ export const showDogUseCase = {
   async execute() {
     try {
       const photoUrl = await dogApiClient.fetchRandomImage();
-      return { photoUrl, caption: '🐶 Here is a random dog for you!' };
+      return {
+        ok: true,
+        data: { photoUrl },
+        isUserError: false,
+      };
     } catch {
-      return { message: '⚠️ Sorry, I could not fetch a dog photo right now. Please try again later.' };
+      return {
+        ok: false,
+        error: 'SERVICE_UNAVAILABLE',
+        isUserError: true,
+      };
     }
   },
 };
