@@ -4,8 +4,8 @@
 
 The backend is organized into presentation, application, and adapter modules. Each module exposes one main object literal and imports the objects it uses directly. The project does not use application classes, factories, or dependency injection. As a result, application use cases depend directly on their API adapters.
 
-- `src/presentation` contains the Hono app and HTTP routes.
-- `src/application` contains bot command behavior, Telegram update handling, and use cases. It does not depend on Hono, but use cases import the corresponding API adapters directly.
+- `src/presentation` contains the Hono app, HTTP routes, Telegram update handling, and presenters that format command results.
+- `src/application` contains bot commands and use cases that return structured results. It does not depend on Hono, but use cases import the corresponding API adapters directly.
 - `src/adapters` contains integrations with Telegram and other external services.
 - `src/index.mjs` starts the server and registers the Telegram webhook; application objects call adapter objects directly.
 
