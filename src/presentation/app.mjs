@@ -5,5 +5,5 @@ export const telegramBotApp = {
   hono: new Hono(),
 };
 
-telegramBotApp.hono.get('/', (context) => context.json({ name: 'telegram-bot-backend' }));
+telegramBotApp.hono.get('/health', (context) => context.json({ status: 'ok' }));
 telegramBotApp.hono.route('/', telegramMessageRouter.hono);
