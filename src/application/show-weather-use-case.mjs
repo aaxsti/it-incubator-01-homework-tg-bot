@@ -2,7 +2,7 @@ import { weatherApiClient } from '../adapters/weather-api-client.mjs';
 
 export const showWeatherUseCase = {
   async execute(cityInput) {
-    const city = String(cityInput ?? '').trim();
+    const city = String(cityInput ?? '').trim().replace(/\s+/g, ' ');
     if (!city) {
       return { ok: false, error: 'EMPTY_CITY' };
     }

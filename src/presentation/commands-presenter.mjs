@@ -1,22 +1,12 @@
 export const commandsPresenter = {
-  emojiByCommand: {
-    '/start': '👋',
-    '/convert': '💱',
-    '/weather': '🌤️',
-    '/joke': '😂',
-    '/dog': '🐶',
-    '/help': 'ℹ️',
-  },
-
   format(result) {
-    const lines = result.data.map((cmd) => {
-      const emoji = commandsPresenter.emojiByCommand[cmd.name] ?? '🔹';
-      const signature = cmd.args ? `${cmd.name} ${cmd.args}` : cmd.name;
-      const examplePart = cmd.example ? ` (например, ${cmd.example})` : '';
+    const lines = result.data.map(({ name, args, description, example }) => {
+      const signature = args ? `${name} ${args}` : name;
+      const examplePart = example ? `, например ${example}` : '';
 
-      return `${emoji} ${signature} — ${cmd.description}${examplePart}`;
+      return `${signature} - ${description}${examplePart}`;
     });
 
-    return lines.join('\n');
+    return `Рад буду помочь, выбери команду:\n${lines.join('\n')}`;
   },
 };

@@ -1,11 +1,10 @@
 export const showCommandsUseCase = {
   commands: [
-    { name: '/start', args: '', description: 'показать приветствие' },
-    { name: '/convert', args: '<сумма> <из> <в>', description: 'конвертировать валюту', example: '/convert 10 USD EUR' },
-    { name: '/weather', args: '<город>', description: 'узнать текущую погоду', example: '/weather Istanbul' },
-    { name: '/joke', args: '[категория]', description: 'получить шутку в безопасном режиме' },
-    { name: '/dog', args: '', description: 'получить случайное фото собаки' },
-    { name: '/help', args: '', description: 'показать эту справку' },
+    { name: '/start', description: 'приветствие' },
+    { name: '/convert', args: '<сумма> <из валюты> <в валюту>', description: 'конвертация', example: '/convert 100 USD EUR' },
+    { name: '/weather', args: '<город>', description: 'погода сейчас', example: '/weather Минск' },
+    { name: '/joke', args: '[категория]', description: 'шутка', example: '/joke programming' },
+    { name: '/dog', description: 'случайное фото собаки' },
   ],
 
   execute() {

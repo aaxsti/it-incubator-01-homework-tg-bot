@@ -8,15 +8,6 @@ import { dogPresenter } from './dog-presenter.mjs';
 import { startPresenter } from './start-presenter.mjs';
 
 export const telegramUpdateHandler = {
-  commandHandlers: {
-    '/start': botCommands.start,
-    '/convert': botCommands.convert,
-    '/weather': botCommands.weather,
-    '/joke': botCommands.joke,
-    '/dog': botCommands.dog,
-    '/help': botCommands.help,
-  },
-
   presenters: {
     '/start': startPresenter,
     '/weather': weatherPresenter,
@@ -27,37 +18,25 @@ export const telegramUpdateHandler = {
   },
 
   async handle(update) {
-    const message = update.message;
-    const text = message?.text?.trim();
-    if (!message?.chat?.id || !text) return;
+    const message = update?.message;
+    const chatId = message?.chat?.id;
+    if (!Number.isSafeInteger(chatId) || chatId === 0) return;
 
+    const text = typeof message.text === 'string' ? message.text.trim() : '';
     const [commandToken] = text.split(/\s+/, 1);
-    const command = commandToken.split('@', 1)[0].toLowerCase();
-    const handler = telegramUpdateHandler.commandHandlers[command];
-    if (!handler) {
-      await telegramApiClient.sendMessage(
-        message.chat.id,
-        '❓ Неизвестная команда. Введите /help, чтобы увидеть список доступных команд.',
-      );
-      return;
-    }
-
+    const incomingCommand = commandToken.split('@', 1)[0].toLowerCase();
     const argument = text.slice(commandToken.length).trim();
-    const rawResult = command === '/convert'
-      ? await handler(...argument.split(/\s+/))
-      : await handler(['/joke', '/weather'].includes(command) ? argument : undefined);
+    const { command, result } = await botCommands.execute(incomingCommand, argument, message.from?.first_name);
 
-    const presenter = telegramUpdateHandler.presenters[command];
-    const replyText = presenter.format(rawResult);
-    const photoUrl = command === '/dog' && rawResult.ok ? rawResult.data.photoUrl : undefined;
-
-    if (photoUrl) {
-      await telegramApiClient.sendPhoto(message.chat.id, photoUrl, replyText);
-      return;
+    if (command === '/dog' && result.ok) {
+      try {
+        await telegramApiClient.sendPhoto(chatId, result.data.photoUrl);
+      } catch {
+        await telegramApiClient.sendMessage(chatId, dogPresenter.format({ error: 'PHOTO_SEND_FAILED' }));
+      }
+    } else {
+      const presenter = telegramUpdateHandler.presenters[command];
+      await telegramApiClient.sendMessage(chatId, presenter.format(result));
     }
-
-    if (!replyText) return;
-
-    await telegramApiClient.sendMessage(message.chat.id, replyText);
   },
 };

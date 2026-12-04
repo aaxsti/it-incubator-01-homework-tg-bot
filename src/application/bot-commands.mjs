@@ -5,12 +5,22 @@ import { showWeatherUseCase } from './show-weather-use-case.mjs';
 import { showCommandsUseCase } from './show-commands-use-case.mjs';
 
 export const botCommands = {
-  start() {
+  async execute(command, argument, firstName) {
+    switch (command) {
+      case '/start': return { command, result: botCommands.start(firstName) };
+      case '/convert': return { command, result: await botCommands.convert(...argument.split(/\s+/)) };
+      case '/weather': return { command, result: await botCommands.weather(argument) };
+      case '/joke': return { command, result: await botCommands.joke(argument) };
+      case '/dog': return { command, result: await botCommands.dog() };
+      default: return { command: '/help', result: botCommands.help() };
+    }
+  },
+  start(firstName) {
     return {
       ok: true,
       data: {
-        features: ['convert', 'weather', 'joke'],
-        helpCommand: '/help',
+        firstName: typeof firstName === 'string' ? firstName.trim() : '',
+        examples: showCommandsUseCase.commands.map(({ name, example }) => example ?? name),
       },
     };
   },

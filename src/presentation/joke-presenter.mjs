@@ -1,13 +1,17 @@
+const usage = 'Формат: /joke или /joke <категория>\nНапример: /joke programming';
+
 export const jokePresenter = {
   format(result) {
     if (!result.ok) {
-      if (result.error === 'UNKNOWN_CATEGORY') {
-        return `⚠️ Неизвестная категория. Выберите одну из: ${result.allowedCategories.join(', ')}.`;
-      }
-      return '⚠️ Не удалось получить шутку. Попробуйте позже.';
+      const category = result.category?.replace(/^(.{120}).+$/su, '$1…');
+      const errors = {
+        INVALID_INPUT: `🤔 Не понял запрос.\n${usage}`,
+        NO_JOKES: `❌ Не нашёл шуток в категории «${category}».\n${usage}`,
+        SERVICE_UNAVAILABLE: '⚠️ Сервис шуток сейчас недоступен, попробуй позже.',
+      };
+      return errors[result.error] ?? errors.SERVICE_UNAVAILABLE;
     }
 
-    const jokeText = result.data.lines.join('\n');
-    return `😂 ${jokeText}`;
+    return `😄 ${result.data.lines.join('\n\n')}`;
   },
 };

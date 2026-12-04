@@ -1,28 +1,18 @@
-export const weatherPresenter = {
-  emojiByCondition: {
-    clear: '☀️',
-    cloudy: '☁️',
-    fog: '🌫️',
-    rain: '🌧️',
-    snow: '❄️',
-    storm: '⛈️',
-    unknown: '🌤️',
-  },
+const usage = 'Формат: /weather <город>\nНапример: /weather Минск';
 
+export const weatherPresenter = {
   format(result) {
     if (!result.ok) {
+      const city = result.city?.replace(/^(.{120}).+$/su, '$1…');
       const errors = {
-        EMPTY_CITY: '⚠️ Использование: /weather <город> (например, /weather Istanbul).',
-        CITY_NOT_FOUND: `📍 Не удалось найти город «${result.city}».`,
-        SERVICE_UNAVAILABLE: '⚠️ Не удалось получить погоду. Попробуйте позже.',
+        EMPTY_CITY: `🤔 Не указан город.\n${usage}`,
+        CITY_NOT_FOUND: `❌ Не нашёл город «${city}».\n${usage}`,
+        SERVICE_UNAVAILABLE: '⚠️ Сервис погоды сейчас недоступен, попробуй позже.',
       };
       return errors[result.error] ?? errors.SERVICE_UNAVAILABLE;
     }
 
-    const { data } = result;
-    const emoji = weatherPresenter.emojiByCondition[data.conditionType] ?? '🌤️';
-    const place = [data.city, data.country].filter(Boolean).join(', ');
-
-    return `${emoji} Погода сейчас: ${place}\n${data.description}\n🌡️ Температура: ${data.tempC}°C (ощущается как ${data.feelsLikeC}°C)\n💧 Влажность: ${data.humidity}%\n💨 Ветер: ${data.windKph} км/ч`;
+    const { city, country, localTime, description, tempC, feelsLikeC, windKph, humidity } = result.data;
+    return `🌤 ${city}, ${country} (${localTime})\n${description}, ${tempC}°C (ощущается как ${feelsLikeC}°C)\nВетер ${windKph} км/ч, влажность ${humidity}%`;
   },
 };

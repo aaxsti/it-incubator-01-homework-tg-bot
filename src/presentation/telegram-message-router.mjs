@@ -43,6 +43,10 @@ telegramMessageRouter.hono.post('/telegram/webhook', async (context) => {
   if (context.req.header('x-telegram-bot-api-secret-token') !== telegramMessageRouter.webhookSecret) {
     return context.json({ error: 'Не авторизован' }, 401);
   }
-  await telegramUpdateHandler.handle(await context.req.json());
+  try {
+    await telegramUpdateHandler.handle(await context.req.json());
+  } catch {
+    console.warn('Не удалось обработать обновление Telegram.');
+  }
   return context.json({ ok: true });
 });
