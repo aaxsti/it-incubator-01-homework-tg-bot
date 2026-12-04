@@ -37,7 +37,7 @@ export const telegramUpdateHandler = {
     if (!handler) {
       await telegramApiClient.sendMessage(
         message.chat.id,
-        '❓ Unknown command. Use /help to see the list of available commands.',
+        '❓ Неизвестная команда. Введите /help, чтобы увидеть список доступных команд.',
       );
       return;
     }

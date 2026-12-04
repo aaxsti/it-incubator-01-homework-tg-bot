@@ -1,7 +1,7 @@
 import { loadEnvFile } from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-// Existing environment values take precedence, followed by local overrides.
+// Существующие переменные окружения имеют приоритет, затем следуют локальные настройки.
 for (const filename of ['.env.local', '.env']) {
   try {
     loadEnvFile(fileURLToPath(new URL('../' + filename, import.meta.url)));

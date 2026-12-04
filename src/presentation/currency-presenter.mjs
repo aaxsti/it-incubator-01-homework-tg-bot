@@ -2,10 +2,10 @@ export const currencyPresenter = {
   format(result) {
     if (!result.ok) {
       const errors = {
-        INVALID_INPUT: '⚠️ Usage: /convert <amount> <from currency> <to currency> (e.g. /convert 10 USD EUR).',
-        RATE_UNAVAILABLE: `⚠️ Could not get an exchange rate for ${result.from} to ${result.to}.`,
+        INVALID_INPUT: '⚠️ Использование: /convert <сумма> <исходная валюта> <целевая валюта> (например, /convert 10 USD EUR).',
+        RATE_UNAVAILABLE: `⚠️ Не удалось получить курс обмена ${result.from} на ${result.to}.`,
       };
-      return errors[result.error] ?? '⚠️ Currency conversion failed.';
+      return errors[result.error] ?? '⚠️ Не удалось конвертировать валюту.';
     }
 
     const { amount, from, to, convertedAmount } = result.data;

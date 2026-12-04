@@ -1,43 +1,43 @@
 # it-incubator-01-homework-tg-bot
 
-## Configuration
+## Настройка
 
-Use Node.js 20.12 or newer. Copy `.env.example` to `.env.local`, set both API credentials and the publicly reachable HTTPS address of the bot in `PUBLIC_BASE_URL`, and run `npm start`. System environment variables take precedence over `.env.local`, followed by `.env`. Startup fails if any required value is missing or blank.
+Используйте Node.js версии 20.12 или новее. Скопируйте `.env.example` в `.env.local`, укажите оба ключа API и доступный извне HTTPS-адрес бота в `PUBLIC_BASE_URL`, затем выполните `npm start`. Переменные окружения системы имеют приоритет над `.env.local`, а тот — над `.env`. Запуск завершится ошибкой, если какое-либо обязательное значение отсутствует или пусто.
 
-## Architecture
+## Архитектура
 
-The backend is organized into presentation, application, and adapter modules. Each module exposes one main object literal and imports the objects it uses directly. The project does not use application classes, factories, or dependency injection. As a result, application use cases depend directly on their API adapters.
+Серверная часть разделена на модули представления, приложения и адаптеров. Каждый модуль предоставляет один основной объект и напрямую импортирует используемые объекты. В проекте не применяются классы приложения, фабрики и внедрение зависимостей. Поэтому сценарии приложения напрямую зависят от своих адаптеров API.
 
-- `src/presentation` contains the Hono app, HTTP routes, Telegram update handling, and presenters that format command results.
-- `src/application` contains bot commands and use cases that return structured results. It does not depend on Hono, but use cases import the corresponding API adapters directly.
-- `src/adapters` contains integrations with Telegram and other external services.
-- `src/index.mjs` starts the server and registers the Telegram webhook; application objects call adapter objects directly.
+- `src/presentation` содержит приложение Hono, HTTP-маршруты, обработку обновлений Telegram и презентеры, форматирующие результаты команд.
+- `src/application` содержит команды бота и сценарии, возвращающие структурированные результаты. Слой не зависит от Hono, но сценарии напрямую импортируют соответствующие адаптеры API.
+- `src/adapters` содержит интеграции с Telegram и другими внешними сервисами.
+- `src/index.mjs` запускает сервер и регистрирует вебхук Telegram; объекты приложения напрямую вызывают объекты адаптеров.
 
-## Bot commands
+## Команды бота
 
-- `GET /start` returns the greeting.
-- `GET /convert?amount=10&from=USD&to=EUR` converts currencies using Frankfurter reference rates.
-- `GET /weather?city=Istanbul` returns current weather from WeatherAPI.com.
-- `GET /joke` fetches a safe-mode joke from JokeAPI through the application layer and returns it as JSON.
-- `GET /joke?category=Programming` requests a joke by category. Supported categories are `Any`, `Programming`, `Misc`, `Dark`, `Pun`, `Spooky`, and `Christmas`.
-- `GET /dog` returns a random dog image URL from Dog CEO.
-- In Telegram, use `/convert 10 USD EUR` to convert currencies, `/weather Istanbul` for current weather, `/joke` and `/joke Programming` for jokes, or `/dog` to receive a random dog photo. `/help` lists the supported bot commands.
-- Telegram sends updates to `POST /telegram/webhook`. At startup the app resolves `/telegram/webhook` against `PUBLIC_BASE_URL` and registers the resulting URL with Telegram. The endpoint verifies Telegram's secret header. Unknown commands and ordinary text receive a prompt to use `/help`.
+- `GET /start` возвращает приветствие.
+- `GET /convert?amount=10&from=USD&to=EUR` конвертирует валюты по справочным курсам Frankfurter.
+- `GET /weather?city=Istanbul` возвращает текущую погоду из WeatherAPI.com.
+- `GET /joke` получает шутку в безопасном режиме из JokeAPI через слой приложения и возвращает её в формате JSON.
+- `GET /joke?category=Programming` запрашивает шутку по категории. Поддерживаются категории `Any`, `Programming`, `Misc`, `Dark`, `Pun`, `Spooky` и `Christmas`.
+- `GET /dog` возвращает ссылку на случайное изображение собаки из Dog CEO.
+- В Telegram используйте `/convert 10 USD EUR` для конвертации валют, `/weather Istanbul` для получения текущей погоды, `/joke` и `/joke Programming` для шуток или `/dog` для получения случайной фотографии собаки. Команда `/help` показывает список поддерживаемых команд.
+- Telegram отправляет обновления на `POST /telegram/webhook`. При запуске приложение формирует адрес `/telegram/webhook` относительно `PUBLIC_BASE_URL` и регистрирует его в Telegram. Конечная точка проверяет секретный заголовок Telegram. В ответ на неизвестные команды и обычный текст бот предлагает использовать `/help`.
 
-### Joke command examples
+### Примеры команды для шуток
 
-The screenshot below shows the bot responses to `/joke` and `/joke` with a category.
+На снимке ниже показаны ответы бота на `/joke` и `/joke` с указанием категории. Снимок сделан до перевода интерфейса; сами шутки предоставляет внешний сервис.
 
-![Telegram bot responses to /joke and a categorized /joke command](docs/telegram-joke-examples.png)
+![Ответы бота Telegram на команды /joke и /joke с категорией](docs/telegram-joke-examples.png)
 
-The HTTP routes expose command responses as JSON, while Telegram messages arrive through the webhook endpoint. Weather, currency, joke, and dog use cases call their respective external API clients directly.
+HTTP-маршруты возвращают ответы команд в формате JSON, а сообщения Telegram поступают через конечную точку вебхука. Сценарии погоды, валют, шуток и фотографий собак напрямую вызывают соответствующие клиенты внешних API.
 
-JokeAPI was selected because its public v2 API provides categorized jokes, supports single-part and setup/delivery formats, and offers safe mode without requiring an API key.
+JokeAPI выбран потому, что его открытый API v2 предоставляет шутки по категориям, поддерживает шутки из одной и двух частей и предлагает безопасный режим без ключа API. Текст шуток предоставляется сервисом на английском языке.
 
-## C4 architecture diagrams
+## Диаграммы архитектуры C4
 
-| Level | Diagram | PlantUML source |
+| Уровень | Диаграмма | Исходный код PlantUML |
 | --- | --- | --- |
-| Context | [Telegram bot and external systems](docs/c4/01-context.svg) | [01-context.puml](docs/c4/01-context.puml) |
-| Container | [Node.js/Hono backend](docs/c4/02-container.svg) | [02-container.puml](docs/c4/02-container.puml) |
-| Component | [Backend modules and their dependencies](docs/c4/03-component.svg) | [03-component.puml](docs/c4/03-component.puml) |
+| Контекст | [Бот Telegram и внешние системы](docs/c4/01-context.svg) | [01-context.puml](docs/c4/01-context.puml) |
+| Контейнер | [Серверная часть на Node.js/Hono](docs/c4/02-container.svg) | [02-container.puml](docs/c4/02-container.puml) |
+| Компонент | [Модули серверной части и их зависимости](docs/c4/03-component.svg) | [03-component.puml](docs/c4/03-component.puml) |

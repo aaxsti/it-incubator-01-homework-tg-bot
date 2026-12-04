@@ -1,5 +1,5 @@
 export const startPresenter = {
   format() {
-    return '👋 Hello! I can help you convert currencies 💱, check the weather 🌤️, or tell a joke 😂. Type /help to see the available commands.';
+    return '👋 Привет! Я помогу конвертировать валюты 💱, узнать погоду 🌤️, расскажу шутку 😂 или покажу фото собаки 🐶. Введите /help, чтобы увидеть доступные команды.';
   },
 };

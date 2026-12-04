@@ -18,7 +18,7 @@ export const weatherApiClient = {
 
   async fetchWeather(city) {
     const url = new URL('https://api.weatherapi.com/v1/current.json');
-    url.search = new URLSearchParams({ key: config.WEATHER_API_KEY, q: city });
+    url.search = new URLSearchParams({ key: config.WEATHER_API_KEY, q: city, lang: 'ru' });
 
     const response = await fetch(url);
     if (response.status === 400) {
@@ -32,7 +32,7 @@ export const weatherApiClient = {
     return {
       city: raw.location?.name ?? city,
       country: raw.location?.country ?? '',
-      description: raw.current?.condition?.text ?? 'Unknown conditions',
+      description: raw.current?.condition?.text ?? 'Погодные условия неизвестны',
       conditionType: weatherApiClient.mapConditionType(raw.current?.condition?.code),
       tempC: raw.current?.temp_c,
       feelsLikeC: raw.current?.feelslike_c,

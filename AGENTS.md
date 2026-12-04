@@ -1,32 +1,32 @@
-# Repository Guidelines
+# Правила репозитория
 
-## Architecture Layers
+## Слои архитектуры
 
-| Layer | Location | Responsibilities | Allowed internal dependencies |
+| Слой | Расположение | Обязанности | Допустимые внутренние зависимости |
 | --- | --- | --- | --- |
-| Presentation | `src/presentation/` | Define Hono routes, handle Telegram updates, format command results, and deliver replies. | Presentation, application, and the Telegram API adapter for delivery |
-| Application | `src/application/` | Dispatch bot commands, validate use-case inputs, and return structured results. | Application and the external API adapters needed by each use case. See the temporary presenter exception below. |
-| Adapters | `src/adapters/` | Encapsulate calls to Telegram and external data providers. | Adapters and `src/config.mjs` |
-| Bootstrap and configuration | `src/index.mjs`, `src/config.mjs` | Start the server, register the Telegram webhook, and load environment configuration. | The entry point may import presentation, adapters, and configuration. Configuration is independent of the other project modules. |
+| Представление | `src/presentation/` | Маршруты Hono, обработка обновлений Telegram, форматирование результатов команд и отправка ответов. | Представление, приложение и адаптер Telegram API для отправки ответов |
+| Приложение | `src/application/` | Диспетчеризация команд бота, проверка входных данных сценариев и возврат структурированных результатов. | Приложение и необходимые для каждого сценария адаптеры внешних API. См. временное исключение для презентеров ниже. |
+| Адаптеры | `src/adapters/` | Инкапсуляция вызовов Telegram и внешних поставщиков данных. | Адаптеры и `src/config.mjs` |
+| Запуск и конфигурация | `src/index.mjs`, `src/config.mjs` | Запуск сервера, регистрация вебхука Telegram и загрузка конфигурации окружения. | Точка входа может импортировать представление, адаптеры и конфигурацию. Конфигурация независима от других модулей проекта. |
 
-## Dependency Rules
+## Правила зависимостей
 
-- Keep Hono routes, HTTP responses, Telegram updates, and reply delivery in presentation. Use the Telegram API adapter for outbound Bot API calls.
-- Keep command dispatch and use-case logic in application. Use cases return structured results for callers to format and may call the relevant external data adapters directly.
-- Keep adapters independent of application and presentation. Adapters own provider-specific requests and response parsing.
-- Keep the import graph acyclic, including imports covered by the temporary exception.
+- Размещайте маршруты Hono, HTTP-ответы, обработку обновлений Telegram и отправку ответов в слое представления. Для исходящих вызовов Bot API используйте адаптер Telegram API.
+- Размещайте диспетчеризацию команд и логику сценариев в слое приложения. Сценарии возвращают структурированные результаты для форматирования вызывающей стороной и могут напрямую вызывать соответствующие адаптеры внешних данных.
+- Адаптеры должны быть независимы от приложения и представления. Они отвечают за запросы к конкретным поставщикам и разбор их ответов.
+- Граф импортов должен оставаться ацикличным, включая импорты, предусмотренные временным исключением.
 
-### Temporary Application-to-Presentation Exception
+### Временное исключение для зависимости приложения от представления
 
-Until the presenter migration is complete, application modules may directly import a pure formatter from `src/presentation/*-presenter.mjs` when needed. The exception applies only to presenter modules that format the data they receive without side effects. These modules must remain independent of application, adapters, Hono routes, and Telegram handlers. Application must call adapters directly when it needs external data and leave HTTP and Telegram delivery to presentation.
+До завершения переноса презентеров модули приложения при необходимости могут напрямую импортировать чистый форматировщик из `src/presentation/*-presenter.mjs`. Исключение распространяется только на модули презентеров, которые форматируют полученные данные без побочных эффектов. Эти модули должны оставаться независимыми от приложения, адаптеров, маршрутов Hono и обработчиков Telegram. Когда приложению нужны внешние данные, оно должно напрямую вызывать адаптеры, оставляя обработку HTTP и отправку сообщений Telegram слою представления.
 
-## Presenter Naming
+## Именование презентеров
 
-- Use a descriptive command or result name. Name the file `<name>-presenter.mjs` in kebab-case, and export a named object `<name>Presenter` in camelCase.
-- Use `format(result)` when formatting a use-case result and `format()` for a static reply. For example, `weather-presenter.mjs` exports `weatherPresenter`, and `start-presenter.mjs` exports `startPresenter` for the static greeting.
+- Используйте описательное название команды или результата. Называйте файл `<name>-presenter.mjs` в стиле kebab-case и экспортируйте именованный объект `<name>Presenter` в стиле camelCase.
+- Используйте `format(result)` для форматирования результата сценария и `format()` для статического ответа. Например, `weather-presenter.mjs` экспортирует `weatherPresenter`, а `start-presenter.mjs` экспортирует `startPresenter` для статического приветствия.
 
-## Planned Evolution
+## План развития
 
-1. Keep use-case outputs structured and independent of HTTP and Telegram response formats.
-2. Move any remaining application-side presenter calls to the presentation layer. Let the HTTP router and Telegram update handler call the application first, then invoke the presenter before sending the response.
-3. Verify that no `src/application/` module imports `src/presentation/`. Remove the temporary exception once that boundary is in place.
+1. Сохранять результаты сценариев структурированными и независимыми от форматов ответов HTTP и Telegram.
+2. Перенести оставшиеся вызовы презентеров из приложения в слой представления. HTTP-маршрутизатор и обработчик обновлений Telegram должны сначала вызывать приложение, а затем презентер перед отправкой ответа.
+3. Убедиться, что ни один модуль `src/application/` не импортирует `src/presentation/`. После установления этой границы удалить временное исключение.

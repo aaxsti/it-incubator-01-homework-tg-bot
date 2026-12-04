@@ -41,7 +41,7 @@ telegramMessageRouter.hono.get('/dog', async (context) => {
 });
 telegramMessageRouter.hono.post('/telegram/webhook', async (context) => {
   if (context.req.header('x-telegram-bot-api-secret-token') !== telegramMessageRouter.webhookSecret) {
-    return context.json({ error: 'Unauthorized' }, 401);
+    return context.json({ error: 'Не авторизован' }, 401);
   }
   await telegramUpdateHandler.handle(await context.req.json());
   return context.json({ ok: true });
