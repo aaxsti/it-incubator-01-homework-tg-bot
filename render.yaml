@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: tg-bot
+    name: max-tg-bot
     runtime: node
     plan: free
     buildCommand: npm ci
@@ -23,5 +23,5 @@ services:
       - key: PUBLIC_BASE_URL
         fromService:
           type: web
-          name: tg-bot
+          name: max-tg-bot
           envVarKey: RENDER_EXTERNAL_URL
