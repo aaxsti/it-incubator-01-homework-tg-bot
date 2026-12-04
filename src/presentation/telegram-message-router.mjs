@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { botCommands } from '../application/bot-commands.mjs';
 import { currencyPresenter } from './currency-presenter.mjs';
 import { dogPresenter } from './dog-presenter.mjs';
+import { factPresenter } from './fact-presenter.mjs';
 import { telegramUpdateHandler } from './handle-telegram-update.mjs';
 import { jokePresenter } from './joke-presenter.mjs';
 import { startPresenter } from './start-presenter.mjs';
@@ -38,6 +39,10 @@ telegramMessageRouter.hono.get('/dog', async (context) => {
   return context.json(
     photoUrl ? { imageUrl: photoUrl, caption: text } : { message: text },
   );
+});
+telegramMessageRouter.hono.get('/fact', async (context) => {
+  const result = await botCommands.fact();
+  return context.json({ message: factPresenter.format(result) });
 });
 telegramMessageRouter.hono.post('/telegram/webhook', async (context) => {
   if (context.req.header('x-telegram-bot-api-secret-token') !== telegramMessageRouter.webhookSecret) {

@@ -5,6 +5,7 @@ import { currencyPresenter } from './currency-presenter.mjs';
 import { jokePresenter } from './joke-presenter.mjs';
 import { commandsPresenter } from './commands-presenter.mjs';
 import { dogPresenter } from './dog-presenter.mjs';
+import { factPresenter } from './fact-presenter.mjs';
 import { startPresenter } from './start-presenter.mjs';
 
 export const telegramUpdateHandler = {
@@ -15,6 +16,7 @@ export const telegramUpdateHandler = {
     '/joke': jokePresenter,
     '/help': commandsPresenter,
     '/dog': dogPresenter,
+    '/fact': factPresenter,
   },
 
   async handle(update) {

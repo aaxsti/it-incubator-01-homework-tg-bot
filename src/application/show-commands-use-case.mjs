@@ -5,6 +5,7 @@ export const showCommandsUseCase = {
     { name: '/weather', args: '<город>', description: 'погода сейчас', example: '/weather Минск' },
     { name: '/joke', args: '[категория]', description: 'шутка', example: '/joke programming' },
     { name: '/dog', description: 'случайное фото собаки' },
+    { name: '/fact', description: 'случайный факт на английском' },
   ],
 
   execute() {

@@ -1,5 +1,6 @@
 import { convertCurrencyUseCase } from './convert-currency-use-case.mjs';
 import { showDogUseCase } from './show-dog-use-case.mjs';
+import { showFactUseCase } from './show-fact-use-case.mjs';
 import { showJokeUseCase } from './show-joke-use-case.mjs';
 import { showWeatherUseCase } from './show-weather-use-case.mjs';
 import { showCommandsUseCase } from './show-commands-use-case.mjs';
@@ -12,6 +13,7 @@ export const botCommands = {
       case '/weather': return { command, result: await botCommands.weather(argument) };
       case '/joke': return { command, result: await botCommands.joke(argument) };
       case '/dog': return { command, result: await botCommands.dog() };
+      case '/fact': return { command, result: await botCommands.fact() };
       default: return { command: '/help', result: botCommands.help() };
     }
   },
@@ -28,5 +30,6 @@ export const botCommands = {
   weather(city) { return showWeatherUseCase.execute(city); },
   joke(category) { return showJokeUseCase.execute(category); },
   dog() { return showDogUseCase.execute(); },
+  fact() { return showFactUseCase.execute(); },
   help() { return showCommandsUseCase.execute(); },
 };
