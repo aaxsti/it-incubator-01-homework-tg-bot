@@ -2,7 +2,7 @@
 
 ## Настройка
 
-Используйте Node.js версии 20.12 или новее. Скопируйте `.env.example` в `.env.local`, укажите `TELEGRAM_BOT_TOKEN`, доступный извне HTTPS-адрес в `PUBLIC_BASE_URL` и `PORT`, затем выполните `npm start`. Для `/weather` заполните `WEATHER_API_KEY`. Переменные окружения системы имеют приоритет над `.env.local`, а тот — над `.env`.
+Используйте Node.js версии 20.12 или новее. Скопируйте `.env.example` в `.env.local`, укажите `TELEGRAM_BOT_TOKEN`, `WEATHER_API_KEY`, доступный извне HTTPS-адрес в `PUBLIC_BASE_URL` и `PORT`, затем выполните `npm start`. Переменные окружения системы имеют приоритет над `.env.local`, а тот — над `.env`.
 
 ## Архитектура
 

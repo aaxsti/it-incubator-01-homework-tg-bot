@@ -17,8 +17,7 @@ export const config = {
   PORT: process.env.PORT?.trim(),
 };
 
-const required = ['TELEGRAM_BOT_TOKEN', 'PUBLIC_BASE_URL', 'PORT'];
-const missing = required.filter((name) => !config[name]);
+const missing = Object.keys(config).filter((name) => !config[name]);
 if (missing.length) {
   throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
 }
