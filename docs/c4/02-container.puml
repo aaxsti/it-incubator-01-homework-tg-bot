@@ -10,6 +10,7 @@ System_Ext(frankfurterApi, "Frankfurter API", "Currency reference rates")
 System_Ext(weatherApi, "WeatherAPI.com", "Current weather by city")
 System_Ext(jokeApi, "JokeAPI", "Safe jokes by category")
 System_Ext(dogApi, "Dog CEO API", "Random dog image URLs")
+System_Ext(factApi, "Useless Facts API", "Random English facts")
 
 System_Boundary(bot, "Telegram bot") {
     Container(backend, "Telegram bot backend", "Node.js, Hono", "Listens on PORT (3002 in .env.example) and serves Telegram updates, HTTP commands and health checks")
@@ -23,6 +24,7 @@ Rel(backend, frankfurterApi, "Gets exchange rates", "HTTPS/JSON")
 Rel(backend, weatherApi, "Gets current weather", "HTTPS/JSON")
 Rel(backend, jokeApi, "Gets jokes", "HTTPS/JSON")
 Rel(backend, dogApi, "Gets dog image URLs", "HTTPS/JSON")
+Rel(backend, factApi, "Gets random facts", "HTTPS/JSON")
 
 SHOW_LEGEND()
 @enduml

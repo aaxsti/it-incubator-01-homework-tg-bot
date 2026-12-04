@@ -1,0 +1,30 @@
+@startuml fact
+!include <C4/C4_Component>
+
+LAYOUT_TOP_DOWN()
+
+title /fact - Random English fact (C4 components)
+
+System_Ext(telegram, "Telegram", "Delivers updates and bot replies")
+System_Ext(factApi, "Useless Facts API", "Provides random facts")
+
+Container_Boundary(backend, "Telegram bot backend") {
+    Component(handler, "Telegram update handler", "Presentation", "Parses messages and sends replies")
+    Component(presenter, "Fact presenter", "Presentation", "Formats fact text or an error message")
+    Component(botCommands, "Bot commands", "Application", "Routes the command to the fact lookup")
+    Component(fact, "Fact lookup", "Application", "Returns fact text or a service error")
+    Component(providerClient, "Fact API client", "Adapter", "Fetches and validates an English fact")
+    Component(telegramClient, "Telegram API client", "Adapter", "Sends text messages")
+}
+
+Rel(telegram, handler, "Delivers a message via webhook")
+Rel(handler, botCommands, "Routes /fact")
+Rel(botCommands, fact, "Requests a fact")
+Rel(fact, providerClient, "Requests a random English fact")
+Rel(providerClient, factApi, "GET /api/v2/facts/random", "HTTPS/JSON")
+Rel(handler, presenter, "Formats the reply")
+Rel(handler, telegramClient, "Sends text")
+Rel_U(telegramClient, telegram, "sendMessage", "HTTPS/JSON")
+
+SHOW_LEGEND()
+@enduml
