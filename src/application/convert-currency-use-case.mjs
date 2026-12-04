@@ -7,13 +7,13 @@ export const convertCurrencyUseCase = {
     const to = String(toInput ?? '').trim().toUpperCase();
 
     if (!Number.isFinite(amount) || amount <= 0 || !/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to)) {
-      return { ok: false, error: 'INVALID_INPUT', isUserError: true };
+      return { ok: false, error: 'INVALID_INPUT' };
     }
 
     try {
       const rate = from === to ? 1 : (await frankfurterApiClient.fetchExchangeRate(from, to)).rate;
       if (!Number.isFinite(rate)) {
-        return { ok: false, error: 'RATE_UNAVAILABLE', from, to, isUserError: true };
+        return { ok: false, error: 'RATE_UNAVAILABLE', from, to };
       }
 
       return {
@@ -25,10 +25,9 @@ export const convertCurrencyUseCase = {
           rate,
           convertedAmount: amount * rate,
         },
-        isUserError: false,
       };
     } catch {
-      return { ok: false, error: 'RATE_UNAVAILABLE', from, to, isUserError: true };
+      return { ok: false, error: 'RATE_UNAVAILABLE', from, to };
     }
   },
 };

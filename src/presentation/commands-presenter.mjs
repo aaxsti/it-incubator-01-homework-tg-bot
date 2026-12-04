@@ -17,9 +17,6 @@ export const commandsPresenter = {
       return `${emoji} ${signature} — ${cmd.description}${examplePart}`;
     });
 
-    return {
-      message: lines.join('\n'),
-      isUserError: false,
-    };
+    return lines.join('\n');
   },
 };

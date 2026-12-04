@@ -14,7 +14,6 @@ export const showJokeUseCase = {
         ok: false,
         error: 'UNKNOWN_CATEGORY',
         allowedCategories: showJokeUseCase.categories,
-        isUserError: true,
       };
     }
 
@@ -23,13 +22,11 @@ export const showJokeUseCase = {
       return {
         ok: true,
         data: joke,
-        isUserError: false,
       };
     } catch {
       return {
         ok: false,
         error: 'SERVICE_UNAVAILABLE',
-        isUserError: true,
       };
     }
   },

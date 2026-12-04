@@ -48,14 +48,14 @@ export const telegramUpdateHandler = {
       : await handler(['/joke', '/weather'].includes(command) ? argument : undefined);
 
     const presenter = telegramUpdateHandler.presenters[command];
-    const result = presenter ? presenter.format(rawResult) : rawResult;
+    const replyText = presenter.format(rawResult);
+    const photoUrl = command === '/dog' && rawResult.ok ? rawResult.data.photoUrl : undefined;
 
-    if (command === '/dog' && result.photoUrl) {
-      await telegramApiClient.sendPhoto(message.chat.id, result.photoUrl, result.caption);
+    if (photoUrl) {
+      await telegramApiClient.sendPhoto(message.chat.id, photoUrl, replyText);
       return;
     }
 
-    const replyText = typeof result === 'string' ? result : result?.message;
     if (!replyText) return;
 
     await telegramApiClient.sendMessage(message.chat.id, replyText);

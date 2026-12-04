@@ -7,13 +7,11 @@ export const showDogUseCase = {
       return {
         ok: true,
         data: { photoUrl },
-        isUserError: false,
       };
     } catch {
       return {
         ok: false,
         error: 'SERVICE_UNAVAILABLE',
-        isUserError: true,
       };
     }
   },

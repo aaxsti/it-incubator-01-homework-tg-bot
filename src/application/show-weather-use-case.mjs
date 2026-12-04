@@ -4,18 +4,18 @@ export const showWeatherUseCase = {
   async execute(cityInput) {
     const city = String(cityInput ?? '').trim();
     if (!city) {
-      return { ok: false, error: 'EMPTY_CITY', isUserError: true };
+      return { ok: false, error: 'EMPTY_CITY' };
     }
 
     try {
       const weather = await weatherApiClient.fetchWeather(city);
       if (!weather) {
-        return { ok: false, error: 'CITY_NOT_FOUND', city, isUserError: true };
+        return { ok: false, error: 'CITY_NOT_FOUND', city };
       }
 
-      return { ok: true, data: weather, isUserError: false };
+      return { ok: true, data: weather };
     } catch {
-      return { ok: false, error: 'SERVICE_UNAVAILABLE', isUserError: true };
+      return { ok: false, error: 'SERVICE_UNAVAILABLE' };
     }
   },
 };

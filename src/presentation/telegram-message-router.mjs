@@ -1,7 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { Hono } from 'hono';
 import { botCommands } from '../application/bot-commands.mjs';
+import { currencyPresenter } from './currency-presenter.mjs';
+import { dogPresenter } from './dog-presenter.mjs';
 import { telegramUpdateHandler } from './handle-telegram-update.mjs';
+import { jokePresenter } from './joke-presenter.mjs';
+import { startPresenter } from './start-presenter.mjs';
+import { weatherPresenter } from './weather-presenter.mjs';
 
 export const telegramMessageRouter = {
   hono: new Hono(),
@@ -10,33 +15,28 @@ export const telegramMessageRouter = {
 
 telegramMessageRouter.hono.get('/start', (context) => {
   const rawResult = botCommands.start();
-  const formatted = startPresenter.format(rawResult);
-  return context.json({ message: formatted.message });
+  return context.json({ message: startPresenter.format(rawResult) });
 });
 telegramMessageRouter.hono.get('/convert', async (context) => {
   const result = await botCommands.convert(
     context.req.query('amount'), context.req.query('from'), context.req.query('to'),
   );
-  const formatted = currencyPresenter.format(result);
-  return context.json({ message: formatted.message });
+  return context.json({ message: currencyPresenter.format(result) });
 });
 telegramMessageRouter.hono.get('/weather', async (context) => {
   const result = await botCommands.weather(context.req.query('city'));
-  const formatted = weatherPresenter.format(result);
-  return context.json({ message: formatted.message });
+  return context.json({ message: weatherPresenter.format(result) });
 });
 telegramMessageRouter.hono.get('/joke', async (context) => {
   const result = await botCommands.joke(context.req.query('category') ?? 'Any');
-  const formatted = jokePresenter.format(result);
-  return context.json({ message: formatted.message });
+  return context.json({ message: jokePresenter.format(result) });
 });
 telegramMessageRouter.hono.get('/dog', async (context) => {
-  const rawResult = await botCommands.dog();
-  const formatted = dogPresenter.format(rawResult);
+  const result = await botCommands.dog();
+  const text = dogPresenter.format(result);
+  const photoUrl = result.ok ? result.data.photoUrl : undefined;
   return context.json(
-    formatted.photoUrl
-      ? { imageUrl: formatted.photoUrl, caption: formatted.caption }
-      : { message: formatted.message },
+    photoUrl ? { imageUrl: photoUrl, caption: text } : { message: text },
   );
 });
 telegramMessageRouter.hono.post('/telegram/webhook', async (context) => {
