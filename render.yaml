@@ -1,7 +1,6 @@
-# Render Blueprint for the Telegram bot web service.
 services:
   - type: web
-    name: it-incubator-01-homework-tg-bot
+    name: tg-bot
     runtime: node
     plan: free
     buildCommand: npm ci
@@ -24,5 +23,5 @@ services:
       - key: PUBLIC_BASE_URL
         fromService:
           type: web
-          name: it-incubator-01-homework-tg-bot
+          name: tg-bot
           envVarKey: RENDER_EXTERNAL_URL
