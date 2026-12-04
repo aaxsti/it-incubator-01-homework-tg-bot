@@ -42,6 +42,8 @@ JokeAPI выбран потому, что его открытый API v2 пре�
 | Контейнер | [Серверная часть на Node.js/Hono](docs/c4/02-container.svg) | [02-container.puml](docs/c4/02-container.puml) |
 | Компонент | [Модули серверной части и их зависимости](docs/c4/03-component.svg) | [03-component.puml](docs/c4/03-component.puml) |
 
+Диаграммы сценариев показывают обработку команд в Telegram. Общая диаграмма выше охватывает прямые HTTP-маршруты и инфраструктуру.
+
 | Сценарий | C4-диаграмма компонентов | Исходный код PlantUML |
 | --- | --- | --- |
 | `/start` · Приветствие | [SVG](docs/c4/use-cases/start.svg) | [PlantUML](docs/c4/use-cases/start.puml) |

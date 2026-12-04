@@ -1,45 +1,30 @@
 @startuml joke
 !include <C4/C4_Component>
 
+LAYOUT_TOP_DOWN()
+
 title /joke - Random joke (C4 components)
 
-Person(user, "Telegram user", "Uses the bot from a Telegram chat")
-System_Ext(httpClient, "HTTP client", "Calls the command endpoint directly")
-System_Ext(telegram, "Telegram", "Messaging platform and Bot API")
-System_Ext(tailscale, "Tailscale tunnel", "Forwards public webhook requests")
+System_Ext(telegram, "Telegram", "Delivers updates and bot replies")
 System_Ext(jokeApi, "JokeAPI", "Provides jokes by category")
 
 Container_Boundary(backend, "Telegram bot backend") {
-    Component(honoApp, "Hono app", "Hono", "Mounts the command and webhook routes")
-    Component(router, "Telegram message router", "Presentation", "Checks the webhook secret and handles GET /joke")
-    Component(handler, "Telegram update handler", "Presentation", "Normalises the command and routes the reply")
+    Component(handler, "Telegram update handler", "Presentation", "Parses messages and sends replies")
     Component(presenter, "Joke presenter", "Presentation", "Formats a single or two-part joke, or an error")
     Component(botCommands, "Bot commands", "Application", "Passes the optional category")
     Component(joke, "Joke lookup", "Application", "Validates the category and defaults to Any")
     Component(providerClient, "Joke API client", "Adapter", "Reads one-part or two-part jokes")
     Component(telegramClient, "Telegram API client", "Adapter", "Sends text messages")
-    Component(config, "Environment configuration", "Node.js", "Validates environment variables at startup")
-    Component(timedFetch, "HTTP fetch with timeout", "Adapter", "Applies a 5-second timeout to each request")
 }
 
-Rel(user, telegram, "Sends /joke and receives the reply")
-Rel(telegram, tailscale, "Posts a message update", "HTTPS/JSON")
-Rel(tailscale, honoApp, "Forwards POST /telegram/webhook", "HTTP/JSON")
-Rel(httpClient, honoApp, "GET /joke with an optional category", "HTTP/JSON")
-Rel(honoApp, router, "Routes the request")
-Rel(router, handler, "Passes the authenticated message update")
-Rel(router, botCommands, "Calls joke for the HTTP request")
-Rel(router, presenter, "Formats the JSON response")
-Rel(handler, botCommands, "Dispatches the parsed command and arguments")
+Rel(telegram, handler, "Delivers a message via webhook")
+Rel(handler, botCommands, "Routes /joke")
 Rel(botCommands, joke, "Passes the category")
 Rel(joke, providerClient, "Requests a joke by category")
 Rel(providerClient, jokeApi, "GET /joke/{category}?safe-mode", "HTTPS/JSON")
-Rel(providerClient, timedFetch, "Uses timed fetch")
-Rel(handler, presenter, "Formats the Telegram reply")
-Rel(handler, telegramClient, "Sends the formatted text")
+Rel(handler, presenter, "Formats the reply")
+Rel(handler, telegramClient, "Sends text")
 Rel_U(telegramClient, telegram, "sendMessage", "HTTPS/JSON")
-Rel(telegramClient, config, "Reads TELEGRAM_BOT_TOKEN")
-Rel(telegramClient, timedFetch, "Uses timed fetch")
 
 SHOW_LEGEND()
 @enduml

@@ -1,45 +1,30 @@
 @startuml convert
 !include <C4/C4_Component>
 
+LAYOUT_TOP_DOWN()
+
 title /convert - Currency conversion (C4 components)
 
-Person(user, "Telegram user", "Uses the bot from a Telegram chat")
-System_Ext(httpClient, "HTTP client", "Calls the command endpoint directly")
-System_Ext(telegram, "Telegram", "Messaging platform and Bot API")
-System_Ext(tailscale, "Tailscale tunnel", "Forwards public webhook requests")
+System_Ext(telegram, "Telegram", "Delivers updates and bot replies")
 System_Ext(frankfurter, "Frankfurter API", "Provides reference exchange rates")
 
 Container_Boundary(backend, "Telegram bot backend") {
-    Component(honoApp, "Hono app", "Hono", "Mounts the command and webhook routes")
-    Component(router, "Telegram message router", "Presentation", "Checks the webhook secret and handles GET /convert")
-    Component(handler, "Telegram update handler", "Presentation", "Normalises the command and routes the reply")
+    Component(handler, "Telegram update handler", "Presentation", "Parses messages and sends replies")
     Component(presenter, "Currency presenter", "Presentation", "Formats the converted amount, rate, date or error")
     Component(botCommands, "Bot commands", "Application", "Parses the amount and currency codes")
     Component(currency, "Currency conversion", "Application", "Validates the input and calculates the converted amount")
     Component(providerClient, "Frankfurter API client", "Adapter", "Validates the exchange rate and date")
     Component(telegramClient, "Telegram API client", "Adapter", "Sends text messages")
-    Component(config, "Environment configuration", "Node.js", "Validates environment variables at startup")
-    Component(timedFetch, "HTTP fetch with timeout", "Adapter", "Applies a 5-second timeout to each request")
 }
 
-Rel(user, telegram, "Sends /convert and receives the reply")
-Rel(telegram, tailscale, "Posts a message update", "HTTPS/JSON")
-Rel(tailscale, honoApp, "Forwards POST /telegram/webhook", "HTTP/JSON")
-Rel(httpClient, honoApp, "GET /convert with amount, from and to", "HTTP/JSON")
-Rel(honoApp, router, "Routes the request")
-Rel(router, handler, "Passes the authenticated message update")
-Rel(router, botCommands, "Calls convert for the HTTP request")
-Rel(router, presenter, "Formats the JSON response")
-Rel(handler, botCommands, "Dispatches the parsed command and arguments")
+Rel(telegram, handler, "Delivers a message via webhook")
+Rel(handler, botCommands, "Routes /convert")
 Rel(botCommands, currency, "Passes the amount and currency codes")
 Rel(currency, providerClient, "Requests the rate and date")
 Rel(providerClient, frankfurter, "GET /v2/rate/{from}/{to}", "HTTPS/JSON")
-Rel(providerClient, timedFetch, "Uses timed fetch")
-Rel(handler, presenter, "Formats the Telegram reply")
-Rel(handler, telegramClient, "Sends the formatted text")
+Rel(handler, presenter, "Formats the reply")
+Rel(handler, telegramClient, "Sends text")
 Rel_U(telegramClient, telegram, "sendMessage", "HTTPS/JSON")
-Rel(telegramClient, config, "Reads TELEGRAM_BOT_TOKEN")
-Rel(telegramClient, timedFetch, "Uses timed fetch")
 
 SHOW_LEGEND()
 @enduml
