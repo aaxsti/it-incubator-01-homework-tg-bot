@@ -41,3 +41,12 @@ JokeAPI выбран потому, что его открытый API v2 пре�
 | Контекст | [Бот Telegram и внешние системы](docs/c4/01-context.svg) | [01-context.puml](docs/c4/01-context.puml) |
 | Контейнер | [Серверная часть на Node.js/Hono](docs/c4/02-container.svg) | [02-container.puml](docs/c4/02-container.puml) |
 | Компонент | [Модули серверной части и их зависимости](docs/c4/03-component.svg) | [03-component.puml](docs/c4/03-component.puml) |
+
+| Сценарий | C4-диаграмма компонентов | Исходный код PlantUML |
+| --- | --- | --- |
+| `/start` · Приветствие | [SVG](docs/c4/use-cases/start.svg) | [PlantUML](docs/c4/use-cases/start.puml) |
+| `/convert` · Конвертация валют | [SVG](docs/c4/use-cases/convert.svg) | [PlantUML](docs/c4/use-cases/convert.puml) |
+| `/weather` · Текущая погода | [SVG](docs/c4/use-cases/weather.svg) | [PlantUML](docs/c4/use-cases/weather.puml) |
+| `/joke` · Случайная шутка | [SVG](docs/c4/use-cases/joke.svg) | [PlantUML](docs/c4/use-cases/joke.puml) |
+| `/dog` · Случайное фото собаки | [SVG](docs/c4/use-cases/dog.svg) | [PlantUML](docs/c4/use-cases/dog.puml) |
+| `/help` · Список команд и ответ на неизвестный ввод | [SVG](docs/c4/use-cases/help.svg) | [PlantUML](docs/c4/use-cases/help.puml) |

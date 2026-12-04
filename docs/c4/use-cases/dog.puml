@@ -1,0 +1,45 @@
+@startuml dog
+!include <C4/C4_Component>
+
+title /dog - Random dog photo (C4 components)
+
+Person(user, "Telegram user", "Uses the bot from a Telegram chat")
+System_Ext(httpClient, "HTTP client", "Calls the command endpoint directly")
+System_Ext(telegram, "Telegram", "Messaging platform and Bot API")
+System_Ext(tailscale, "Tailscale tunnel", "Forwards public webhook requests")
+System_Ext(dogApi, "Dog CEO API", "Provides random dog image URLs")
+
+Container_Boundary(backend, "Telegram bot backend") {
+    Component(honoApp, "Hono app", "Hono", "Mounts the command and webhook routes")
+    Component(router, "Telegram message router", "Presentation", "Checks the webhook secret and handles GET /dog")
+    Component(handler, "Telegram update handler", "Presentation", "Normalises the command and routes the reply")
+    Component(presenter, "Dog presenter", "Presentation", "Formats the HTTP caption or a text error")
+    Component(botCommands, "Bot commands", "Application", "Requests a random dog photo")
+    Component(dog, "Dog image lookup", "Application", "Returns a random dog photo URL or an error")
+    Component(providerClient, "Dog API client", "Adapter", "Validates the HTTPS image URL")
+    Component(telegramClient, "Telegram API client", "Adapter", "Sends photos and text messages")
+    Component(config, "Environment configuration", "Node.js", "Validates environment variables at startup")
+    Component(timedFetch, "HTTP fetch with timeout", "Adapter", "Applies a 5-second timeout to each request")
+}
+
+Rel(user, telegram, "Sends /dog and receives the reply")
+Rel(telegram, tailscale, "Posts a message update", "HTTPS/JSON")
+Rel(tailscale, honoApp, "Forwards POST /telegram/webhook", "HTTP/JSON")
+Rel(httpClient, honoApp, "GET /dog for an image URL and caption", "HTTP/JSON")
+Rel(honoApp, router, "Routes the request")
+Rel(router, handler, "Passes the authenticated message update")
+Rel(router, botCommands, "Calls dog for the HTTP request")
+Rel(router, presenter, "Formats the JSON response")
+Rel(handler, botCommands, "Dispatches the parsed command and arguments")
+Rel(botCommands, dog, "Requests a photo URL")
+Rel(dog, providerClient, "Requests a random image URL")
+Rel(providerClient, dogApi, "GET /api/breeds/image/random", "HTTPS/JSON")
+Rel(providerClient, timedFetch, "Uses timed fetch")
+Rel(handler, presenter, "Formats a text reply on failure")
+Rel(handler, telegramClient, "Sends the photo or a text error")
+Rel_U(telegramClient, telegram, "sendPhoto or sendMessage", "HTTPS/JSON")
+Rel(telegramClient, config, "Reads TELEGRAM_BOT_TOKEN")
+Rel(telegramClient, timedFetch, "Uses timed fetch")
+
+SHOW_LEGEND()
+@enduml

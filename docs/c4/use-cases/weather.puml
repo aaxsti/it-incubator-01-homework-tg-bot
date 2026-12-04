@@ -1,0 +1,46 @@
+@startuml weather
+!include <C4/C4_Component>
+
+title /weather - Current weather (C4 components)
+
+Person(user, "Telegram user", "Uses the bot from a Telegram chat")
+System_Ext(httpClient, "HTTP client", "Calls the command endpoint directly")
+System_Ext(telegram, "Telegram", "Messaging platform and Bot API")
+System_Ext(tailscale, "Tailscale tunnel", "Forwards public webhook requests")
+System_Ext(weatherApi, "WeatherAPI.com", "Provides current weather by city")
+
+Container_Boundary(backend, "Telegram bot backend") {
+    Component(honoApp, "Hono app", "Hono", "Mounts the command and webhook routes")
+    Component(router, "Telegram message router", "Presentation", "Checks the webhook secret and handles GET /weather")
+    Component(handler, "Telegram update handler", "Presentation", "Normalises the command and routes the reply")
+    Component(presenter, "Weather presenter", "Presentation", "Formats local time, weather measurements or an error")
+    Component(botCommands, "Bot commands", "Application", "Passes the full city name")
+    Component(weather, "Weather lookup", "Application", "Validates the city and returns current weather")
+    Component(providerClient, "WeatherAPI.com client", "Adapter", "Maps the response and recognises unknown cities")
+    Component(telegramClient, "Telegram API client", "Adapter", "Sends text messages")
+    Component(config, "Environment configuration", "Node.js", "Validates environment variables at startup")
+    Component(timedFetch, "HTTP fetch with timeout", "Adapter", "Applies a 5-second timeout to each request")
+}
+
+Rel(user, telegram, "Sends /weather and receives the reply")
+Rel(telegram, tailscale, "Posts a message update", "HTTPS/JSON")
+Rel(tailscale, honoApp, "Forwards POST /telegram/webhook", "HTTP/JSON")
+Rel(httpClient, honoApp, "GET /weather with city", "HTTP/JSON")
+Rel(honoApp, router, "Routes the request")
+Rel(router, handler, "Passes the authenticated message update")
+Rel(router, botCommands, "Calls weather for the HTTP request")
+Rel(router, presenter, "Formats the JSON response")
+Rel(handler, botCommands, "Dispatches the parsed command and arguments")
+Rel(botCommands, weather, "Passes the city name")
+Rel(weather, providerClient, "Requests weather for the city")
+Rel(providerClient, weatherApi, "GET /v1/current.json with lang=ru", "HTTPS/JSON")
+Rel(providerClient, timedFetch, "Uses timed fetch")
+Rel(providerClient, config, "Reads WEATHER_API_KEY")
+Rel(handler, presenter, "Formats the Telegram reply")
+Rel(handler, telegramClient, "Sends the formatted text")
+Rel_U(telegramClient, telegram, "sendMessage", "HTTPS/JSON")
+Rel(telegramClient, config, "Reads TELEGRAM_BOT_TOKEN")
+Rel(telegramClient, timedFetch, "Uses timed fetch")
+
+SHOW_LEGEND()
+@enduml
