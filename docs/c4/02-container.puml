@@ -6,21 +6,19 @@ title Telegram bot - container diagram
 Person(user, "Telegram user", "Uses the bot from a Telegram chat")
 System_Ext(telegram, "Telegram", "Messaging platform and Bot API")
 System_Ext(tailscale, "Tailscale tunnel", "Provides the public HTTPS webhook URL (PUBLIC_BASE_URL)")
-System_Ext(httpClient, "HTTP client", "Calls the bot's HTTP endpoints directly")
 System_Ext(frankfurterApi, "Frankfurter API", "Currency reference rates")
 System_Ext(weatherApi, "WeatherAPI.com", "Current weather by city")
 System_Ext(jokeApi, "JokeAPI", "Safe jokes by category")
 System_Ext(dogApi, "Dog CEO API", "Random dog image URLs")
 
 System_Boundary(bot, "Telegram bot") {
-    Container(backend, "Telegram bot backend", "Node.js, Hono", "Runs locally at http://localhost:3002 and processes Telegram updates and HTTP commands")
+    Container(backend, "Telegram bot backend", "Node.js, Hono", "Listens on PORT (3002 in .env.example) and serves Telegram updates, HTTP commands and health checks")
 }
 
 Rel(user, telegram, "Sends commands and receives replies")
 Rel(telegram, tailscale, "Sends updates to POST /telegram/webhook", "HTTPS/JSON")
-Rel(tailscale, backend, "Forwards POST /telegram/webhook to localhost:3002", "HTTP/JSON")
+Rel(tailscale, backend, "Forwards POST /telegram/webhook to the local backend", "HTTP/JSON")
 Rel(backend, telegram, "Registers webhook and sends messages or photos", "HTTPS/JSON")
-Rel(httpClient, backend, "Calls GET /, /start, /convert, /weather, /joke or /dog", "HTTP/JSON")
 Rel(backend, frankfurterApi, "Gets exchange rates", "HTTPS/JSON")
 Rel(backend, weatherApi, "Gets current weather", "HTTPS/JSON")
 Rel(backend, jokeApi, "Gets jokes", "HTTPS/JSON")
