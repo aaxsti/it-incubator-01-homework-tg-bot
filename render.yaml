@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: it-incubator-01-homework-tg-bot
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    buildFilter:
+      ignoredPaths:
+        - docs/**
+        - README.md
+        - AGENTS.md
+    envVars:
+      - key: NODE_VERSION
+        value: 22.x
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: WEATHER_API_KEY
+        sync: false
+      - key: PUBLIC_BASE_URL
+        fromService:
+          type: web
+          name: it-incubator-01-homework-tg-bot
+          envVarKey: RENDER_EXTERNAL_URL
