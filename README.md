@@ -1,5 +1,9 @@
 # it-incubator-01-homework-tg-bot
 
+## Configuration
+
+Use Node.js 20.12 or newer. Copy `.env.example` to `.env.local`, set both API credentials and the publicly reachable HTTPS address of the bot in `PUBLIC_BASE_URL`, and run `npm start`. System environment variables take precedence over `.env.local`, followed by `.env`. Startup fails if any required value is missing or blank.
+
 ## Architecture
 
 The backend is organized into presentation, application, and adapter modules. Each module exposes one main object literal and imports the objects it uses directly. The project does not use application classes, factories, or dependency injection. As a result, application use cases depend directly on their API adapters.
@@ -13,12 +17,12 @@ The backend is organized into presentation, application, and adapter modules. Ea
 
 - `GET /start` returns the greeting.
 - `GET /convert?amount=10&from=USD&to=EUR` converts currencies using Frankfurter reference rates.
-- `GET /weather?city=Istanbul` returns current weather from WeatherAPI.com. Set `WEATHER_API_KEY` in the ignored `token.mjs` file with `export const WEATHER_API_KEY = 'your-key';`.
+- `GET /weather?city=Istanbul` returns current weather from WeatherAPI.com.
 - `GET /joke` fetches a safe-mode joke from JokeAPI through the application layer and returns it as JSON.
 - `GET /joke?category=Programming` requests a joke by category. Supported categories are `Any`, `Programming`, `Misc`, `Dark`, `Pun`, `Spooky`, and `Christmas`.
 - `GET /dog` returns a random dog image URL from Dog CEO.
 - In Telegram, use `/convert 10 USD EUR` to convert currencies, `/weather Istanbul` for current weather, `/joke` and `/joke Programming` for jokes, or `/dog` to receive a random dog photo. `/help` lists the supported bot commands.
-- Telegram sends updates to `POST /telegram/webhook`. At startup the app resolves `/telegram/webhook` against `PUBLIC_BASE_URL` (default `https://desktop-7m4fs3b.tail7506bd.ts.net`) and registers the resulting URL with Telegram. The endpoint verifies Telegram's secret header. Unknown commands and ordinary text receive a prompt to use `/help`. The bot token is imported from the ignored `token.mjs` file as `TELEGRAM_BOT_TOKEN`.
+- Telegram sends updates to `POST /telegram/webhook`. At startup the app resolves `/telegram/webhook` against `PUBLIC_BASE_URL` and registers the resulting URL with Telegram. The endpoint verifies Telegram's secret header. Unknown commands and ordinary text receive a prompt to use `/help`.
 
 ### Joke command examples
 

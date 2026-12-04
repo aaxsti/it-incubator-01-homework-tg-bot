@@ -1,9 +1,8 @@
-import { TELEGRAM_BOT_TOKEN } from '../../token.mjs';
+import { config } from '../config.mjs';
 
 export const telegramApiClient = {
   async call(method, body) {
-    if (!TELEGRAM_BOT_TOKEN) throw new Error('TELEGRAM_BOT_TOKEN is required');
-    const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`, {
+    const response = await fetch(`https://api.telegram.org/bot${config.TELEGRAM_BOT_TOKEN}/${method}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
