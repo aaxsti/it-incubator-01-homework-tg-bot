@@ -5,8 +5,7 @@
   "main": "src/index.mjs",
   "scripts": {
     "start": "node src/index.mjs",
-    "dev": "node --watch src/index.mjs",
-    "test": "node --test"
+    "dev": "node --watch src/index.mjs"
   },
   "repository": {
     "type": "git",
